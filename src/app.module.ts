@@ -35,11 +35,14 @@ import { ServiceChargesModule } from './service-charges/service-charges.module';
 
 @Module({
   imports: [
-    KeycloakConnectModule.register({
-      authServerUrl:"https://keycloak.brvteck.com",
-      realm:"persft-dev",
-      clientId:"persft-dev",
-      secret:"40ZxlvLWAPVBXFHtCzIg6r3j1Bh41lcS",
+    KeycloakConnectModule.registerAsync({
+      useFactory: async (configService: ConfigService) => ({
+        authServerUrl: configService.getOrThrow<string>('KEYCLOAK_URL'),
+        realm: configService.getOrThrow<string>('KEYCLOAK_REALM'),
+        clientId: configService.getOrThrow<string>('KEYCLOAK_CLIENT_ID'),
+        secret: configService.getOrThrow<string>('KEYCLOAK_CLIENT_SECRET'),
+      }),
+      inject: [ConfigService],
     }),
     // Import ConfigModule first so ConfigService is available for injection
     ConfigModule.forRoot({
@@ -66,46 +69,46 @@ import { ServiceChargesModule } from './service-charges/service-charges.module';
           //tlsCertificateKeyFilePassword: keyPassword,
           tlsAllowInvalidHostnames: true,
         };
-    },
-    inject: [ConfigService],
-  }),
-  // Import other modules
-  UserModule,
-  AuthModule,
-  ResidenceTypesModule,
-  RoomTypesModule,
-  ThemesModule,
-  DesignsModule,
-  AttributesModule,
-  AttributeGroupsModule,
-  CategoriesModule,
-  SubCategoriesModule,
-  WorkGroupsModule,
-  WorkTasksModule,
-  WorksModule,
-  ProjectsModule,
-  MenusModule,
-  ProductsModule,
-  LocationsModule,
-  MerchantsModule,
-  ShopsModule,
-  KiosksModule,
-  PayInfoModule,
-  DesignPaymentsModule,
-  DesignOrdersModule,
-  WorkOrdersModule,
-  MerchantPortalModule,
-  BudgetCategoriesModule,
-  ServiceChargesModule,
+      },
+      inject: [ConfigService],
+    }),
+    // Import other modules
+    UserModule,
+    AuthModule,
+    ResidenceTypesModule,
+    RoomTypesModule,
+    ThemesModule,
+    DesignsModule,
+    AttributesModule,
+    AttributeGroupsModule,
+    CategoriesModule,
+    SubCategoriesModule,
+    WorkGroupsModule,
+    WorkTasksModule,
+    WorksModule,
+    ProjectsModule,
+    MenusModule,
+    ProductsModule,
+    LocationsModule,
+    MerchantsModule,
+    ShopsModule,
+    KiosksModule,
+    PayInfoModule,
+    DesignPaymentsModule,
+    DesignOrdersModule,
+    WorkOrdersModule,
+    MerchantPortalModule,
+    BudgetCategoriesModule,
+    ServiceChargesModule,
   ],
   controllers: [AppController],
-  providers: [AppService,    {
+  providers: [AppService, {
     provide: APP_GUARD,
     useClass: AuthGuard,
   },
-  {
-    provide: APP_GUARD,
-    useClass: RoleGuard,
-  }],
+    {
+      provide: APP_GUARD,
+      useClass: RoleGuard,
+    }],
 })
-export class AppModule {}
+export class AppModule { }

@@ -5,12 +5,17 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-app.enableCors({
-  origin: ['http://localhost:3000'], // frontend origin(s)
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: true, // if you are sending cookies/JWT in headers
-});
+
+  // Robust CORS configuration for deployment
+  app.enableCors({
+    origin: true, // In production, you might want to specify a list of allowed origins
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
+    credentials: true,
+  });
+
+  // Handle reverse proxies (like aaPanel/Nginx)
+  (app as any).set('trust proxy', 1);
+
   app.useGlobalPipes(
     new ValidationPipe({
       transform: true,
@@ -45,10 +50,10 @@ app.enableCors({
     .addTag('locations', 'Country, state, and city data endpoints')
     .addTag('service-charges', 'Service charges and addons management endpoints')
     .build();
-  
+
   // Create Swagger document
   const document = SwaggerModule.createDocument(app, config);
-  
+
   // Set up the Swagger UI at the /api endpoint (publicly accessible)
   SwaggerModule.setup('api', app, document, {
     swaggerOptions: {
@@ -61,7 +66,7 @@ app.enableCors({
     customSiteTitle: 'PersftAdmin API Documentation',
   });
 
-  await app.listen(process.env.PORT ?? 3903);
+  await app.listen(process.env.PORT ?? 3999);
   console.log(`Application is running on: ${await app.getUrl()}`);
   console.log(`API documentation available at: ${await app.getUrl()}/api`);
 }
